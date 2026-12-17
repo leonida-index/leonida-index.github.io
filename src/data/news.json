@@ -1,0 +1,94 @@
+{
+  "lastChecked": "2026-12-17",
+  "game": {
+    "releaseDate": "2026-11-19",
+    "platforms": ["PS5", "Xbox Series X|S"]
+  },
+  "pc": {
+    "status": "Not announced",
+    "statusDetail": "Rockstar has not announced a PC release date, price, system requirements or store page.",
+    "timeline": [
+      {
+        "date": "2026-12",
+        "title": "Take-Two's takedown notices mention a PC release",
+        "text": "Take-Two sent DMCA notices to remove unofficial GTA 6 port projects from GitHub. Outlets report the notices refer to Take-Two's own planned \"commercial release\" of GTA 6 on PC. This is the closest thing to a confirmation so far, but it gives no date.",
+        "sources": [
+          { "name": "PC Gamer via Yahoo Tech", "url": "https://tech.yahoo.com/gaming/articles/while-issuing-takedowns-against-thousands-231834902.html" },
+          { "name": "Hypebeast", "url": "https://hypebeast.com/2026/12/take-two-confirms-grand-theft-auto-6-pc-release" }
+        ]
+      },
+      {
+        "date": "2026-11-19",
+        "title": "GTA 6 launches on PS5 and Xbox Series X|S only",
+        "text": "The game came out on consoles with no PC version announced.",
+        "sources": [
+          { "name": "PC Gamer", "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-release-time-date/" }
+        ]
+      },
+      {
+        "date": "2026-11-09",
+        "title": "Take-Two: Rockstar will share plans \"in the fullness of time\"",
+        "text": "On its earnings call, Take-Two said Rockstar will announce its future plans for GTA 6 later. CEO Strauss Zelnick has also said any PC news would come from Rockstar.",
+        "sources": [
+          { "name": "Insider Gaming", "url": "https://insider-gaming.com/gta-6-disc-and-pc-version-update-come-rockstar-take-two/" }
+        ]
+      },
+      {
+        "date": "2026-05",
+        "title": "Zelnick: hit games reach every platform over time",
+        "text": "Take-Two's CEO said almost all of the company's hit games come to every platform eventually, and that GTA 6 had only been announced for consoles so far. He gave no PC date.",
+        "sources": [
+          { "name": "techy.how", "url": "https://www.techy.how/news/gta-6-pc-release-date" }
+        ]
+      },
+      {
+        "date": "2026",
+        "title": "Zelnick explains the console-first launch",
+        "text": "Asked why GTA 6 skipped PC at launch, Zelnick said Rockstar has always launched on console first because that is where the core audience is.",
+        "sources": [
+          { "name": "IGN", "url": "https://www.ign.com/articles/take-two-ceo-explains-why-gta-6-isnt-coming-to-pc-on-day-one" }
+        ]
+      }
+    ],
+    "history": [
+      { "game": "GTA IV", "console": "2008-04-29", "pc": "2008-12-02" },
+      { "game": "GTA V", "console": "2013-09-17", "pc": "2015-04-14" },
+      { "game": "Red Dead Redemption 2", "console": "2018-10-26", "pc": "2019-11-05" }
+    ]
+  },
+  "online": {
+    "status": "Not announced",
+    "statusDetail": "Rockstar has not announced an online mode for GTA 6, its name, or a release date. At launch GTA 6 is single-player only.",
+    "timeline": [
+      {
+        "date": "2026-12-09",
+        "title": "Report: online mode not before summer 2027",
+        "text": "Kotaku's sources say GTA 6's online mode is still in development and won't arrive before summer 2027 at the earliest. It may start as a beta, like Red Dead Online did. The same report dismissed rumors of a late-December launch.",
+        "sources": [
+          { "name": "GameSpot", "url": "https://www.gamespot.com/articles/gta-6-online-might-not-be-here-for-a-while-report-says/" },
+          { "name": "Forbes", "url": "https://www.forbes.com/sites/brianmazique/2026/12/15/gta-5-got-gta-online-two-weeks-after-launch-sources-say-gta-6s-online-mode-might-not-arrive-until-summer-2027/" }
+        ]
+      },
+      {
+        "date": "2026-11-19",
+        "title": "GTA 6 launches without an online mode",
+        "text": "The game came out as a single-player experience, with no online mode, date or release window announced.",
+        "sources": [
+          { "name": "Vice", "url": "https://www.vice.com/en/article/gta-6-pc-online-release-date/" }
+        ]
+      },
+      {
+        "date": "2026-09",
+        "title": "Current GTA Online keeps going",
+        "text": "Rockstar announced the next evolution of today's GTA Online with the role-play community NoPixel, and Take-Two said GTA Online will keep getting support after GTA 6.",
+        "sources": [
+          { "name": "NME", "url": "https://www.nme.com/news/gaming-news/grand-theft-auto-6-online-release-date-2027-report-summer-3979088" }
+        ]
+      }
+    ],
+    "history": [
+      { "game": "GTA V / GTA Online", "base": "2013-09-17", "online": "2013-10-01" },
+      { "game": "Red Dead Redemption 2 / Red Dead Online beta", "base": "2018-10-26", "online": "2018-11-27" }
+    ]
+  }
+}
