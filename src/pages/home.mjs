@@ -1,41 +1,58 @@
-import { esc, url, absUrl, fmtDate, config } from '../lib.mjs';
+import { esc, url, absUrl, fmtDate, codeArrowsHtml, hero, config } from '../lib.mjs';
 
 export function homePage({ cheats, news }) {
   const verified = cheats.cheats.filter((c) => c.status === 'verified').length;
   const money = cheats.cheats.find((c) => c.id === 'money');
 
   const body = `
-<section class="hero">
-  <h1>GTA 6 cheats and release trackers you can trust</h1>
-  <p class="lede">${esc(config.tagline)} Every claim links to its source, and anything unconfirmed is labelled.</p>
-</section>
+${hero({
+    size: 'xl',
+    eyebrow: 'Unofficial Grand Theft Auto VI guide',
+    title: 'GTA 6 cheats &amp; trackers',
+    lede: 'Every GTA 6 cheat code, plus daily trackers for the PC and Online release dates. Every claim links to its source, and anything unconfirmed is labelled.',
+    extra: `<div class="cta-row">
+    <a class="pill pill-lg" href="${url('/cheats/')}">See all 61 cheats</a>
+    <a class="ghost" href="${url('/pc-release-date/')}">GTA 6 PC release date</a>
+  </div>`,
+  })}
 
 <div class="cards">
   <a class="card card-feature" href="${url('/cheats/')}">
-    <h2>All 61 GTA 6 cheat codes</h2>
-    <p>D-pad codes for PS5 and Xbox, how to unlock each one, and a checklist that remembers what you've unlocked. ${verified} codes verified.</p>
-    <p class="card-cta">Open the cheat list →</p>
+    <p class="eyebrow">Cheat codes</p>
+    <p class="big">61 cheats</p>
+    <p>PS5 and Xbox D-pad codes, how to unlock each one, and a checklist that remembers what you've unlocked. ${verified} codes verified.</p>
+    <span class="more">Open the cheat list →</span>
   </a>
   <a class="card" href="${url('/pc-release-date/')}">
-    <h2>GTA 6 PC release date</h2>
-    <p>Status: <strong>${esc(news.pc.status)}</strong>. Every statement from Rockstar and Take-Two, plus our estimate.</p>
-    <p class="card-cta">See the tracker →</p>
+    <p class="eyebrow">PC version</p>
+    <p class="big">${esc(news.pc.status)}</p>
+    <p>Every statement from Rockstar and Take-Two, plus our estimate from Rockstar's past PC ports.</p>
+    <span class="more">See the tracker →</span>
   </a>
   <a class="card" href="${url('/online-release-date/')}">
-    <h2>GTA 6 Online release date</h2>
-    <p>Status: <strong>${esc(news.online.status)}</strong>. The latest reports and what Rockstar's past online launches tell us.</p>
-    <p class="card-cta">See the tracker →</p>
+    <p class="eyebrow">Online mode</p>
+    <p class="big">${esc(news.online.status)}</p>
+    <p>The latest reports, and how long Rockstar's past online modes took to arrive.</p>
+    <span class="more">See the tracker →</span>
   </a>
 </div>
 
+<section class="glass money">
+  <div>
+    <p class="eyebrow">Most searched cheat</p>
+    <h2 class="title">Money cheat: ${esc(money.name)}</h2>
+    <p>Enter it on your phone after you finish the story. <a href="${url('/cheats/')}">How to enter cheats →</a></p>
+  </div>
+  ${codeArrowsHtml(money.code)}
+</section>
+
 <section class="facts">
-  <h2>GTA 6 quick facts</h2>
+  <h2 class="title">GTA 6 quick facts</h2>
   <dl>
     <div><dt>Release date</dt><dd>${fmtDate(news.game.releaseDate)}</dd></div>
     <div><dt>Platforms</dt><dd>${news.game.platforms.map(esc).join(', ')}</dd></div>
     <div><dt>PC version</dt><dd><a href="${url('/pc-release-date/')}">${esc(news.pc.status)}</a></dd></div>
     <div><dt>Online mode</dt><dd><a href="${url('/online-release-date/')}">${esc(news.online.status)}</a></dd></div>
-    <div><dt>Money cheat</dt><dd><a href="${url('/cheats/#money')}">${esc(money.name)}</a>: Up, Right, Down, Left, Up, Left, Down, Right</dd></div>
   </dl>
   <p class="meta">Last checked <time datetime="${news.lastChecked}">${fmtDate(news.lastChecked)}</time></p>
 </section>
@@ -53,7 +70,8 @@ export function homePage({ cheats, news }) {
 
 export function aboutPage({ cheats }) {
   const body = `
-<header class="page-head"><h1>About ${esc(config.name)}</h1></header>
+${hero({ size: 'sm', eyebrow: 'About', title: `About ${esc(config.name)}` })}
+<div class="prose glass">
 <p>${esc(config.name)} is an unofficial fan site for Grand Theft Auto VI. We collect information from published guides and news reports, cross-check it, and label anything that is not yet confirmed.</p>
 <h2>How we check information</h2>
 <ul>
@@ -68,6 +86,8 @@ ${config.goatcounter ? '<p>We count page views with GoatCounter, which does not 
 <p>Your cheat checklist is saved only in your own browser.</p>
 <h2>Disclaimer</h2>
 <p>Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto and GTA are trademarks of Take-Two Interactive.</p>
+<p class="meta">Fonts: Antonio and DM Sans, licensed under the SIL Open Font License (<a href="${url('/fonts/OFL-Antonio.txt')}">Antonio</a>, <a href="${url('/fonts/OFL-DMSans.txt')}">DM Sans</a>).</p>
+</div>
 `;
   return {
     path: '/about/',
@@ -84,7 +104,6 @@ export function notFoundPage() {
     description: 'Page not found.',
     noindex: true,
     sitemap: false,
-    body: `<header class="page-head"><h1>Page not found</h1></header>
-<p>Try the <a href="${url('/cheats/')}">GTA 6 cheat list</a> or go back to the <a href="${url('/')}">home page</a>.</p>`,
+    body: `${hero({ size: 'sm', eyebrow: 'Error 404', title: 'Wasted', lede: `This page doesn't exist. Try the <a href="${url('/cheats/')}">GTA 6 cheat list</a> or go back to the <a href="${url('/')}">home page</a>.` })}`,
   };
 }

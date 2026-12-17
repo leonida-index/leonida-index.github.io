@@ -5,9 +5,10 @@
   const sections = [...document.querySelectorAll('[data-cat-section]')];
   const q = document.getElementById('q');
   const onlyVerified = document.getElementById('only-verified');
-  const chips = [...document.querySelectorAll('.chip')];
+  const tabs = [...document.querySelectorAll('.tab')];
   const empty = document.getElementById('empty');
-  const progress = document.getElementById('progress');
+  const bar = document.querySelector('#progress .bar i');
+  const progressText = document.querySelector('#progress .txt');
   let cat = 'all';
 
   const load = (k, fallback) => {
@@ -15,10 +16,12 @@
   };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
 
-  // Unlocked checklist
-  const got = new Set(load(KEY, []));
+  // Unlocked checklist, stored on this device only.
+  const ids = new Set(cards.map((c) => c.id));
+  const got = new Set(load(KEY, []).filter((id) => ids.has(id)));
   const updateProgress = () => {
-    progress.textContent = got.size ? `You've unlocked ${got.size} of ${cards.length} cheats (saved on this device).` : '';
+    bar.style.width = `${(got.size / cards.length) * 100}%`;
+    progressText.textContent = `${got.size}/${cards.length} unlocked`;
   };
   document.querySelectorAll('[data-got]').forEach((box) => {
     const id = box.dataset.got;
@@ -26,7 +29,7 @@
     box.checked = got.has(id);
     card.classList.toggle('is-got', box.checked);
     box.addEventListener('change', () => {
-      box.checked ? got.add(id) : got.delete(id);
+      if (box.checked) got.add(id); else got.delete(id);
       card.classList.toggle('is-got', box.checked);
       save(KEY, [...got]);
       updateProgress();
@@ -34,7 +37,7 @@
   });
   updateProgress();
 
-  // Search and filters
+  // Search, category tabs and the verified-only switch.
   const apply = () => {
     const term = q.value.trim().toLowerCase();
     let shown = 0;
@@ -50,32 +53,31 @@
   };
   q.addEventListener('input', apply);
   onlyVerified.addEventListener('change', apply);
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    cat = chip.dataset.filter;
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  tabs.forEach((tab) => tab.addEventListener('click', () => {
+    cat = tab.dataset.filter;
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
     apply();
   }));
 
-  // Copy code as text
+  // Copy the code as words, e.g. "Up, Right, Down".
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-copy]');
     if (!btn) return;
-    try {
-      await navigator.clipboard.writeText(btn.dataset.copy);
-      btn.textContent = 'Copied';
-    } catch {
-      btn.textContent = 'Copy failed';
-    }
-    setTimeout(() => { btn.textContent = 'Copy code'; }, 1500);
+    let ok = true;
+    try { await navigator.clipboard.writeText(btn.dataset.copy); } catch { ok = false; }
+    btn.textContent = ok ? 'Copied' : 'Failed';
+    btn.classList.toggle('done', ok);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1400);
   });
 
-  // PS5 / Xbox button labels
-  const tabs = [...document.querySelectorAll('[data-platform]')];
+  // PS5 / Xbox button labels in the how-to steps.
+  const platformTabs = [...document.querySelectorAll('[data-platform]')];
   const setPlatform = (p) => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.platform === p)));
+    platformTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.platform === p)));
     document.querySelectorAll('[data-ps]').forEach((k) => { k.textContent = k.dataset[p]; });
     save(PLATFORM_KEY, p);
   };
-  tabs.forEach((t) => t.addEventListener('click', () => setPlatform(t.dataset.platform)));
-  setPlatform(load(PLATFORM_KEY, 'ps'));
+  platformTabs.forEach((t) => t.addEventListener('click', () => setPlatform(t.dataset.platform)));
+  setPlatform(load(PLATFORM_KEY, 'ps') === 'xb' ? 'xb' : 'ps');
 })();

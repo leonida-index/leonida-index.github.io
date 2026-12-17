@@ -1,4 +1,4 @@
-import { esc, url, absUrl, fmtDate, monthsBetween, addMonths, sourceLinks, breadcrumb, faqSchema, faqHtml, config } from '../lib.mjs';
+import { esc, url, absUrl, fmtDate, monthsBetween, addMonths, sourceLinks, hero, breadcrumb, faqSchema, faqHtml, config } from '../lib.mjs';
 
 function timelineHtml(items) {
   return `<ol class="timeline">${items.map((e) => `
@@ -10,13 +10,20 @@ function timelineHtml(items) {
   </li>`).join('')}</ol>`;
 }
 
-function statusBox(status, detail, lastChecked) {
-  return `<div class="status-box">
-  <p class="status-label">Status</p>
-  <p class="status-value">${esc(status)}</p>
-  <p>${esc(detail)}</p>
-  <p class="meta">Checked daily · Last checked <time datetime="${lastChecked}">${fmtDate(lastChecked)}</time></p>
-</div>`;
+function statusCard(label, status, detail, lastChecked, callout) {
+  return `<section class="status-card">
+  <div class="status-main">
+    <p class="status-label"><span class="live-dot" aria-hidden="true"></span>${esc(label)}</p>
+    <p class="status-value">${esc(status)}</p>
+    <p>${esc(detail)}</p>
+    <p class="meta">Checked daily · Last checked <time datetime="${lastChecked}">${fmtDate(lastChecked)}</time></p>
+  </div>
+  <div class="status-callout">
+    <p class="status-label">${esc(callout.label)}</p>
+    <p class="callout-value">${callout.value}</p>
+    <p class="meta">${esc(callout.note)}</p>
+  </div>
+</section>`;
 }
 
 function article(path, headline, lastChecked) {
@@ -30,6 +37,8 @@ function article(path, headline, lastChecked) {
   };
 }
 
+const crumbs = (label) => `<a href="${url('/')}">Home</a><span aria-hidden="true">/</span><span>${label}</span>`;
+
 export function pcPage({ news }) {
   const { pc, game, lastChecked } = news;
   const rows = pc.history.map((h) => ({ ...h, gap: monthsBetween(h.console, h.pc) }));
@@ -37,6 +46,7 @@ export function pcPage({ news }) {
   const maxGap = Math.max(...rows.map((r) => r.gap));
   const early = fmtDate(addMonths(game.releaseDate, minGap));
   const late = fmtDate(addMonths(game.releaseDate, maxGap));
+  const short = (s) => s.replace(/^(\w{3})\w*/, '$1');
 
   const faqs = [
     ['Is GTA 6 out on PC?', `No. GTA 6 came out on ${fmtDate(game.releaseDate)} for PS5 and Xbox Series X|S only. Rockstar has not announced a PC release date.`],
@@ -47,30 +57,32 @@ export function pcPage({ news }) {
   ];
 
   const body = `
-<nav class="crumbs" aria-label="Breadcrumb"><a href="${url('/')}">Home</a> / <span>PC release date</span></nav>
-<header class="page-head">
-  <h1>GTA 6 PC release date tracker</h1>
-  <p class="lede">Is GTA 6 coming to PC, and when? Every official statement and credible report, with sources, checked daily.</p>
-</header>
-${statusBox(pc.status, pc.statusDetail, lastChecked)}
+${hero({ crumbs: crumbs('PC release date'), eyebrow: 'Daily tracker · Sources for every claim', title: 'GTA 6 PC release date', lede: 'Is GTA 6 coming to PC, and when? Every official statement and credible report, with sources, checked daily.' })}
+${statusCard('PC version status', pc.status, pc.statusDetail, lastChecked, {
+    label: 'Our estimate',
+    value: `${short(early)} – ${short(late)}`,
+    note: `Based on Rockstar's last three console-to-PC gaps (${minGap} to ${maxGap} months). Not an announcement.`,
+  })}
 
-<section>
-  <h2>Our estimate, based on Rockstar's history</h2>
-  <p>Rockstar has released its last big games on console first, then on PC later. If GTA 6 follows the same pattern, the PC version would land between <strong>${early}</strong> and <strong>${late}</strong>. This is our estimate, not news.</p>
+<section class="glass">
+  <h2 class="title">How long Rockstar's PC ports took</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Game</th><th>Console</th><th>PC</th><th>Wait</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr><td>${esc(r.game)}</td><td>${fmtDate(r.console)}</td><td>${fmtDate(r.pc)}</td><td>${r.gap} months</td></tr>`).join('')}
-    <tr><td>GTA 6</td><td>${fmtDate(game.releaseDate)}</td><td>Not announced</td><td>?</td></tr></tbody>
+    <tbody>${rows.map((r) => `<tr><td data-label="Game">${esc(r.game)}</td><td data-label="Console">${fmtDate(r.console)}</td><td data-label="PC">${fmtDate(r.pc)}</td><td data-label="Wait"><span class="tag">${r.gap} months</span></td></tr>`).join('')}
+    <tr class="row-now"><td data-label="Game">GTA 6</td><td data-label="Console">${fmtDate(game.releaseDate)}</td><td data-label="PC">Not announced</td><td data-label="Wait"><span class="tag tag-hot">?</span></td></tr></tbody>
   </table></div>
 </section>
 
 <section>
-  <h2>Timeline: what Rockstar and Take-Two have said</h2>
+  <h2 class="title">Timeline: what Rockstar and Take-Two have said</h2>
   ${timelineHtml(pc.timeline)}
 </section>
 
 <p class="warn"><strong>Watch out for fakes.</strong> There is no GTA 6 PC download, crack or keyboard cheat list. Sites that offer them are scams.</p>
-<p>While you wait: <a href="${url('/cheats/')}">all 61 GTA 6 cheat codes for PS5 and Xbox</a> and the <a href="${url('/online-release-date/')}">GTA 6 Online release date tracker</a>.</p>
+<div class="next-links">
+  <a class="next" href="${url('/cheats/')}"><span>While you wait</span>All 61 GTA 6 cheat codes →</a>
+  <a class="next" href="${url('/online-release-date/')}"><span>Also tracking</span>GTA 6 Online release date →</a>
+</div>
 ${faqHtml(faqs)}
 `;
 
@@ -97,29 +109,32 @@ export function onlinePage({ news }) {
   ];
 
   const body = `
-<nav class="crumbs" aria-label="Breadcrumb"><a href="${url('/')}">Home</a> / <span>GTA 6 Online release date</span></nav>
-<header class="page-head">
-  <h1>GTA 6 Online release date tracker</h1>
-  <p class="lede">When does GTA 6 Online come out? Official news and credible reports only, with sources, checked daily.</p>
-</header>
-${statusBox(online.status, online.statusDetail, lastChecked)}
+${hero({ crumbs: crumbs('GTA 6 Online release date'), eyebrow: 'Daily tracker · Sources for every claim', title: 'GTA 6 Online release date', lede: 'When does GTA 6 Online come out? Official news and credible reports only, with sources, checked daily.' })}
+${statusCard('GTA 6 Online status', online.status, online.statusDetail, lastChecked, {
+    label: 'Latest report',
+    value: 'Summer 2027+',
+    note: "Kotaku's sources, December 9, 2026. Rockstar has not confirmed it.",
+  })}
 
-<section>
-  <h2>How long Rockstar's online modes took before</h2>
+<section class="glass">
+  <h2 class="title">How long Rockstar's online modes took</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Game</th><th>Game release</th><th>Online launch</th><th>Wait</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr><td>${esc(r.game)}</td><td>${fmtDate(r.base)}</td><td>${fmtDate(r.online)}</td><td>${r.gap} days</td></tr>`).join('')}
-    <tr><td>GTA 6</td><td>${fmtDate(game.releaseDate)}</td><td>Not announced</td><td>?</td></tr></tbody>
+    <tbody>${rows.map((r) => `<tr><td data-label="Game">${esc(r.game)}</td><td data-label="Game release">${fmtDate(r.base)}</td><td data-label="Online launch">${fmtDate(r.online)}</td><td data-label="Wait"><span class="tag">${r.gap} days</span></td></tr>`).join('')}
+    <tr class="row-now"><td data-label="Game">GTA 6</td><td data-label="Game release">${fmtDate(game.releaseDate)}</td><td data-label="Online launch">Not announced</td><td data-label="Wait"><span class="tag tag-hot">?</span></td></tr></tbody>
   </table></div>
   <p>GTA 6 has already waited longer than both. If the Kotaku report is right, the gap will be more than 6 months.</p>
 </section>
 
 <section>
-  <h2>Timeline: news and reports</h2>
+  <h2 class="title">Timeline: news and reports</h2>
   ${timelineHtml(online.timeline)}
 </section>
 
-<p>Playing story mode in the meantime? See <a href="${url('/cheats/')}">all GTA 6 cheat codes</a> and the <a href="${url('/pc-release-date/')}">GTA 6 PC release date tracker</a>.</p>
+<div class="next-links">
+  <a class="next" href="${url('/cheats/')}"><span>Playing story mode?</span>All 61 GTA 6 cheat codes →</a>
+  <a class="next" href="${url('/pc-release-date/')}"><span>Also tracking</span>GTA 6 PC release date →</a>
+</div>
 ${faqHtml(faqs)}
 `;
 
